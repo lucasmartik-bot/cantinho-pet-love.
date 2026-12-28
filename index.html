@@ -214,17 +214,23 @@ async function carregarPacotes() {
     const pacotes = await api('pacotes_banho');
     const lista = document.getElementById('listaPacotes');
 
-    lista.innerHTML = pacotes.map(p => `
-      <div class="item">
-        <b>${p.pet}</b><br>
-        Tutor: ${p.cliente}<br>
-        Banhos restantes:
-        ${p.quantidade_total - p.quantidade_utilizada}
-        de ${p.quantidade_total}<br>
-        Valor: ${money(p.valor)}<br>
-        Pagamento: ${p.pagamento_status}
-      </div>
-    `).join('');
+    
+lista.innerHTML = pacotes.map(p => `
+  <div class="item">
+    <b>${p.pet}</b><br>
+    Tutor: ${p.cliente}<br>
+    Banhos restantes:
+    ${p.quantidade_total - p.quantidade_utilizada}
+    de ${p.quantidade_total}<br>
+    Valor: ${money(p.valor)}<br>
+    Pagamento: ${p.pagamento_status}<br>
+
+    <button onclick="iniciarPrimeiroBanho('${p.id}')">
+      Cobrar Pix pelo WhatsApp
+    </button>
+  </div>
+`).join('');
+
   } catch (e) {
     console.error('Erro ao carregar pacotes:', e);
   }

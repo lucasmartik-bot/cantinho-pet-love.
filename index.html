@@ -259,6 +259,7 @@ document.getElementById('formPacote').onsubmit = async e => {
 };
 
  
+
 async function iniciarPrimeiroBanho(id) {
   try {
     const pacotes = await api('pacotes_banho');
@@ -268,6 +269,28 @@ async function iniciarPrimeiroBanho(id) {
       alert('Pacote não encontrado.');
       return;
     }
+
+    const clientes = await api('clientes');
+
+    let cadastro = clientes.find(x =>
+      String(x.cliente).trim().toLowerCase() === String(pacote.cliente).trim().toLowerCase() &&
+      String(x.pet).trim().toLowerCase() === String(pacote.pet).trim().toLowerCase()
+    );
+
+    if (!cadastro) {
+      cadastro = clientes.find(x =>
+        String(x.cliente).trim().toLowerCase() === String(pacote.cliente).trim().toLowerCase()
+      );
+    }
+
+    if (!cadastro || !cadastro.telefone) {
+      alert('Não encontramos o telefone deste tutor no cadastro de clientes.');
+      return;
+    }
+
+    let num = String(cadastro.telefone).replace(/\D/g, '');
+
+    if (!num.startsWith('55')) num = '55' + num;
 
     const texto = `🐾 *Cantinho Pet Love* ❤️
 
@@ -289,12 +312,13 @@ Agradecemos pela confiança e preferência! ❤️🐾
 
 *Cantinho Pet Love*`;
 
-    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(texto), '_blank');
 
   } catch (e) {
     alert('Erro ao buscar pacote: ' + e.message);
   }
 }
+
 
     function render() {
   const { clientes: c, agendamentos: a, produtos: p, vendas: v, despesas: d } = dados;

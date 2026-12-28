@@ -207,7 +207,51 @@ async function removerItem(tab, id) {
   } catch (e) { alert('Erro ao excluir'); }
 }
 
-function render() {
+
+async function carregarPacotes() {
+  try {
+    const pacotes = await api('pacotes_banho');
+    const lista = document.getElementById('listaPacotes');
+
+    lista.innerHTML = pacotes.map(p => `
+      <div class="item">
+        <b>${p.pet}</b><br>
+        Tutor: ${p.cliente}<br>
+        Banhos restantes:
+        ${p.quantidade_total - p.quantidade_utilizada}
+        de ${p.quantidade_total}<br>
+        Valor: ${money(p.valor)}<br>
+        Pagamento: ${p.pagamento_status}
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error('Erro ao carregar pacotes:', e);
+  }
+}
+
+document.getElementById('formPacote').onsubmit = async e => {
+  e.preventDefault();
+
+  try {
+    await api('pacotes_banho', 'POST', {
+      cliente: document.getElementById('pacoteCliente').value,
+      pet: document.getElementById('pacotePet').value,
+      quantidade_total: Number(document.getElementById('pacoteQuantidade').value),
+      valor: Number(document.getElementById('pacoteValor').value),
+      validade: document.getElementById('pacoteValidade').value || null,
+      pagamento_status: 'pendente',
+      status: 'ativo'
+    });
+
+    e.target.reset();
+    await carregarPacotes();
+    alert('Pacote cadastrado com sucesso!');
+  } catch (err) {
+    alert('Erro ao cadastrar: ' + err.message);
+  }
+};
+
+    function render() {
   const { clientes: c, agendamentos: a, produtos: p, vendas: v, despesas: d } = dados;
   document.getElementById('totalClientes').textContent = c.length;
   document.getElementById('totalPets').textContent = c.length;

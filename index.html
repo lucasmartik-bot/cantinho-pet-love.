@@ -258,6 +258,44 @@ document.getElementById('formPacote').onsubmit = async e => {
   }
 };
 
+ 
+async function iniciarPrimeiroBanho(id) {
+  try {
+    const pacotes = await api('pacotes_banho');
+    const pacote = pacotes.find(p => String(p.id) === String(id));
+
+    if (!pacote) {
+      alert('Pacote não encontrado.');
+      return;
+    }
+
+    const texto = `🐾 *Cantinho Pet Love* ❤️
+
+Olá, tudo bem? 😊
+
+O primeiro banho do pacotinho do(a) *${pacote.pet}* foi iniciado! 🛁🐶
+
+Para realizar o pagamento do pacote, utilize nossa chave Pix:
+
+💳 *CHAVE PIX:*
+
+*45984026700*
+
+👤 *Titular:* Vanessa Gomes da Silva
+
+É só copiar a chave e realizar o pagamento pelo aplicativo do seu banco.
+
+Agradecemos pela confiança e preferência! ❤️🐾
+
+*Cantinho Pet Love*`;
+
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+
+  } catch (e) {
+    alert('Erro ao buscar pacote: ' + e.message);
+  }
+}
+
     function render() {
   const { clientes: c, agendamentos: a, produtos: p, vendas: v, despesas: d } = dados;
   document.getElementById('totalClientes').textContent = c.length;

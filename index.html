@@ -114,6 +114,39 @@ button.primary{background:#8c55a2;color:white;border:0;padding:13px 17px;border-
 </form>
 <div id="listaDespesas"></div>
 </section>
+
+<section id="pacotes">
+  <h2>🐾 Pacotes de Banho</h2>
+
+  <h3>Cadastrar novo pacote</h3>
+
+  <form id="formPacote">
+    <input id="pacoteCliente" required
+      placeholder="Nome do tutor">
+
+    <input id="pacotePet" required
+      placeholder="Nome do pet">
+
+    <input id="pacoteQuantidade"
+      type="number" min="1" required
+      placeholder="Quantidade de banhos">
+
+    <input id="pacoteValor"
+      type="number" step="0.01" min="0"
+      required placeholder="Valor do pacote (R$)">
+
+    <label>Data de validade</label>
+    <input id="pacoteValidade" type="date">
+
+    <button class="primary" type="submit">
+      Cadastrar pacote
+    </button>
+  </form>
+
+  <h3>Pacotes cadastrados</h3>
+  <div id="listaPacotes"></div>
+</section>
+
 </main>
   <script>
 const URL_BASE = 'https://' + 'pevlcnnsonrcanwbvokr' + '.supabase.co/rest/v1/';

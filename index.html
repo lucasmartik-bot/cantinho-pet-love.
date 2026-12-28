@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cantinho Pet Love</title>
-<script>
-document.write('<scr' + 'ipt src="https://jsdelivr.net' + '@supabase/supabase-js@2"></scr' + 'ipt>');
-</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f7f5fa;color:#302b38}
@@ -119,19 +116,27 @@ button.primary{background:#8c55a2;color:white;border:0;padding:13px 17px;border-
 </section>
 </main>
   <script>
-const SUPABASE_URL = 'https://' + 'pevlcnnsonrcanwbvokr' + '.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_quDfQu1TFk99Zv7OxT14qw_PakYsVgc';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const URL_BASE = 'https://' + 'pevlcnnsonrcanwbvokr' + '.supabase.co/rest/v1/';
+const API_KEY = 'sb_publishable_quDfQu1TFk99Zv7OxT14qw_PakYsVgc';
+const HEADERS = { 'apikey': API_KEY, 'Authorization': 'Bearer ' + API_KEY, 'Content-Type': 'application/json' };
 
 let dados = { clientes: [], agendamentos: [], produtos: [], vendas: [], despesas: [] };
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+async function api(tabela, metodo = 'GET', corpo = null, filtro = '') {
+  const opcoes = { method: metodo, headers: HEADERS };
+  if (corpo) opcoes.body = JSON.stringify(corpo);
+  const res = await fetch(URL_BASE + tabela + filtro, opcoes);
+  if (!res.ok) throw new Error(await res.text());
+  return metodo === 'GET' ? res.json() : null;
+}
 
 function abrirWhatsApp(tel, cli, pet) {
   let num = String(tel || '').replace(/\D/g, '');
   if (!num) return alert('Cliente sem telefone.');
   if (!num.startsWith('55')) num = '55' + num;
   const txt = 'Olá ' + cli + '! Aqui é do Cantinho Pet Love 🐾. Passando para falar sobre o atendimento do(a) ' + pet + '!';
-  window.open('https://wa.me' + num + '?text=' + encodeURIComponent(txt), '_blank');
+  window.open('https://' + 'wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank');
 }
 
 function show(id, btn) {
@@ -146,14 +151,13 @@ async function carregarTudo() {
   const st = document.getElementById('statusSync');
   try {
     const [c, a, p, v, d] = await Promise.all([
-      db.from('clientes').select('*').order('criado_em', { ascending: false }),
-      db.from('agendamentos').select('*').order('data', { ascending: true }),
-      db.from('produtos').select('*').order('nome', { ascending: true }),
-      db.from('vendas').select('*').order('criado_em', { ascending: false }),
-      db.from('despesas').select('*').order('criado_em', { ascending: false })
+      api('clientes', 'GET', null, '?select=*&order=criado_em.desc'),
+      api('agendamentos', 'GET', null, '?select=*&order=data.asc'),
+      api('produtos', 'GET', null, '?select=*&order=nome.asc'),
+      api('vendas', 'GET', null, '?select=*&order=criado_em.desc'),
+      api('despesas', 'GET', null, '?select=*&order=criado_em.desc')
     ]);
-    if (c.error) throw c.error;
-    dados = { clientes: c.data||[], agendamentos: a.data||[], produtos: p.data||[], vendas: v.data||[], despesas: d.data||[] };
+    dados = { clientes: c||[], agendamentos: a||[], produtos: p||[], vendas: v||[], despesas: d||[] };
     st.textContent = '☁️ Sincronizado na nuvem';
     render();
   } catch (e) {
@@ -163,8 +167,10 @@ async function carregarTudo() {
 
 async function removerItem(tab, id) {
   if (!confirm('Excluir este item?')) return;
-  const { error } = await db.from(tab).delete().eq('id', id);
-  if (error) alert('Erro: ' + error.message); else carregarTudo();
+  try {
+    await api(tab, 'DELETE', null, '?id=eq.' + id);
+    carregarTudo();
+  } catch (e) { alert('Erro ao excluir'); }
 }
 
 function render() {
@@ -217,32 +223,42 @@ function render() {
 
 document.getElementById('formCliente').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.from('clientes').insert([{ cliente: cliente.value, telefone: telefone.value, pet: pet.value, especie: especie.value }]);
-  if (error) return alert(error.message); e.target.reset(); carregarTudo(); alert('Cliente salvo!');
+  try {
+    await api('clientes', 'POST', { cliente: cliente.value, telefone: telefone.value, pet: pet.value, especie: especie.value });
+    e.target.reset(); carregarTudo(); alert('Cliente salvo na nuvem!');
+  } catch (err) { alert('Erro: ' + err.message); }
 };
 document.getElementById('formAgenda').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.from('agendamentos').insert([{ nome: nomeAgenda.value, servico: servico.value, data: dataAgenda.value, hora: horaAgenda.value, valor: Number(valorAgenda.value) }]);
-  if (error) return alert(error.message); e.target.reset(); carregarTudo(); alert('Agendamento salvo!');
+  try {
+    await api('agendamentos', 'POST', { nome: nomeAgenda.value, servico: servico.value, data: dataAgenda.value, hora: horaAgenda.value, valor: Number(valorAgenda.value) });
+    e.target.reset(); carregarTudo(); alert('Agendamento salvo na nuvem!');
+  } catch (err) { alert('Erro: ' + err.message); }
 };
 document.getElementById('formProduto').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.from('produtos').insert([{ nome: produto.value, estoque: Number(estoque.value), preco: Number(preco.value) }]);
-  if (error) return alert(error.message); e.target.reset(); carregarTudo(); alert('Produto salvo!');
+  try {
+    await api('produtos', 'POST', { nome: produto.value, estoque: Number(estoque.value), preco: Number(preco.value) });
+    e.target.reset(); carregarTudo(); alert('Produto salvo na nuvem!');
+  } catch (err) { alert('Erro: ' + err.message); }
 };
 document.getElementById('formVenda').onsubmit = async e => {
   e.preventDefault();
   const q = Number(quantidade.value);
   const item = dados.produtos.find(x => x.id === produtoVenda.value);
   if (!item || q < 1 || item.estoque < q) return alert('Estoque insuficiente!');
-  await db.from('produtos').update({ estoque: item.estoque - q }).eq('id', item.id);
-  await db.from('vendas').insert([{ nome: item.nome, qtd: q, total: Number(item.preco) * q }]);
-  e.target.reset(); carregarTudo(); alert('Venda registrada!');
+  try {
+    await api('produtos', 'PATCH', { estoque: item.estoque - q }, '?id=eq.' + item.id);
+    await api('vendas', 'POST', { nome: item.nome, qtd: q, total: Number(item.preco) * q });
+    e.target.reset(); carregarTudo(); alert('Venda registrada na nuvem!');
+  } catch (err) { alert('Erro: ' + err.message); }
 };
 document.getElementById('formDespesa').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.from('despesas').insert([{ nome: descricaoDespesa.value, valor: Number(valorDespesa.value) }]);
-  if (error) return alert(error.message); e.target.reset(); carregarTudo(); alert('Despesa salva!');
+  try {
+    await api('despesas', 'POST', { nome: descricaoDespesa.value, valor: Number(valorDespesa.value) });
+    e.target.reset(); carregarTudo(); alert('Despesa salva na nuvem!');
+  } catch (err) { alert('Erro: ' + err.message); }
 };
 carregarTudo();
 </script>

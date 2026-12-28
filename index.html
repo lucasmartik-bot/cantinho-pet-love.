@@ -194,6 +194,7 @@ async function carregarTudo() {
     dados = { clientes: c||[], agendamentos: a||[], produtos: p||[], vendas: v||[], despesas: d||[] };
     st.textContent = '☁️ Sincronizado na nuvem';
     render();
+await carregarPacotes();
   } catch (e) {
   st.textContent = 'Erro: ' + e.message;
   }

@@ -161,7 +161,7 @@ async function carregarTudo() {
     st.textContent = '☁️ Sincronizado na nuvem';
     render();
   } catch (e) {
-    st.textContent = '⚠️ Erro de conexão (verifique o SQL)';
+  st.textContent = 'Erro: ' + e.message;
   }
 }
 

@@ -304,7 +304,63 @@ ${utilizados === 0
     console.error('Erro ao carregar pacotes:', e);
   }
 }
-    
+    async function carregarHistorico() {
+  try {
+    const pacotes = await api('pacotes_banho');
+
+    const busca = document
+      .getElementById('buscarHistorico')
+      .value.trim().toLowerCase();
+
+    const lista = document.getElementById('listaHistorico');
+
+    const resultados = pacotes.filter(p => {
+      const historico = Array.isArray(p.historico_banhos)
+        ? p.historico_banhos
+        : [];
+
+      const nomePet = String(p.pet || '').toLowerCase();
+      const nomeTutor = String(p.cliente || '').toLowerCase();
+
+      return historico.length > 0 &&
+        (nomePet.includes(busca) || nomeTutor.includes(busca));
+    });
+
+    if (resultados.length === 0) {
+      lista.innerHTML = '<p>Nenhum banho registrado encontrado.</p>';
+      return;
+    }
+
+    lista.innerHTML = resultados.map(p => {
+      const historico = p.historico_banhos || [];
+
+      const datas = historico.map(b => {
+        const partes = String(b.data || '').split('-');
+        const dataFormatada = partes.length === 3
+          ? `${partes[2]}/${partes[1]}/${partes[0]}`
+          : 'Data não disponível';
+
+        return `<p>🛁 Banho ${b.numero}: <b>${dataFormatada}</b></p>`;
+      }).join('');
+
+      return `
+        <div class="item">
+          <h3>🐶 ${p.pet}</h3>
+          Tutor: ${p.cliente}<br>
+          Pacote: ${p.quantidade_utilizada}/${p.quantidade_total}<br>
+          Situação: ${p.status}
+          <hr>
+          ${datas}
+        </div>
+      `;
+    }).join('');
+
+  } catch (e) {
+    console.error('Erro ao carregar histórico:', e);
+    document.getElementById('listaHistorico').innerHTML =
+      '<p>Erro ao carregar o histórico.</p>';
+  }
+}
 
 
 

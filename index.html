@@ -288,6 +288,9 @@ ${utilizados === 0
 }
     
 async function registrarProximoBanho(id) {
+
+
+async function registrarProximoBanho(id) {
   try {
     const pacotes = await api('pacotes_banho');
     const pacote = pacotes.find(p => String(p.id) === String(id));
@@ -299,6 +302,7 @@ async function registrarProximoBanho(id) {
 
     const total = Number(pacote.quantidade_total) || 0;
     const utilizados = Number(pacote.quantidade_utilizada) || 0;
+    const proximoBanho = utilizados + 1;
 
     if (utilizados >= total) {
       alert('Este pacote já foi completado!');
@@ -310,19 +314,22 @@ async function registrarProximoBanho(id) {
       return;
     }
 
-    const confirmar = confirm(
-      `Registrar mais um banho para ${pacote.pet}?`
-    );
-
-    if (!confirmar) return;
+    if (!confirm(`Registrar mais um banho para ${pacote.pet}?`)) {
+      return;
+    }
 
     await api('pacotes_banho', 'PATCH', {
-      quantidade_utilizada: utilizados + 1
+      quantidade_utilizada: proximoBanho,
+      status: proximoBanho >= total ? 'concluido' : 'ativo'
     }, '?id=eq.' + encodeURIComponent(id));
 
     await carregarPacotes();
 
-    alert('Banho registrado com sucesso!');
+    alert(
+      proximoBanho >= total
+        ? 'Pacote concluído com sucesso!'
+        : 'Banho registrado com sucesso!'
+    );
 
   } catch (e) {
     alert('Erro ao registrar banho: ' + e.message);

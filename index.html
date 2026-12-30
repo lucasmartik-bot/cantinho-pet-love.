@@ -245,6 +245,7 @@ document.getElementById('formPacote').onsubmit = async e => {
       pet: document.getElementById('pacotePet').value,
       quantidade_total: Number(document.getElementById('pacoteQuantidade').value),
       valor: Number(document.getElementById('pacoteValor').value),
+   quantidade_utilizada: 0,
       validade: document.getElementById('pacoteValidade').value || null,
       pagamento_status: 'pendente',
       status: 'ativo'

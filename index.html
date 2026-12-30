@@ -209,32 +209,62 @@ async function removerItem(tab, id) {
 }
 
 
+
 async function carregarPacotes() {
   try {
     const pacotes = await api('pacotes_banho');
     const lista = document.getElementById('listaPacotes');
 
-    
-lista.innerHTML = pacotes.map(p => `
-  <div class="item">
-    <b>${p.pet}</b><br>
-    Tutor: ${p.cliente}<br>
-    Banhos restantes:
-    ${p.quantidade_total - p.quantidade_utilizada}
-    de ${p.quantidade_total}<br>
-    Valor: ${money(p.valor)}<br>
-    Pagamento: ${p.pagamento_status}<br>
+    lista.innerHTML = pacotes.map(p => {
+      const total = Number(p.quantidade_total) || 0;
+      const utilizados = Number(p.quantidade_utilizada) || 0;
+      const restantes = Math.max(0, total - utilizados);
+      const progresso = total > 0
+        ? Math.min(100, (utilizados / total) * 100)
+        : 0;
 
-    <button onclick="iniciarPrimeiroBanho('${p.id}')">
-      Cobrar Pix pelo WhatsApp
-    </button>
-  </div>
-`).join('');
+      return `
+        <div class="item">
+          <h3>${p.pet}</h3>
+
+          Tutor: ${p.cliente}<br>
+          <br>
+
+          <b>Banhos realizados: ${utilizados}/${total}</b>
+
+          <div style="
+            background:#e5e7eb;
+            height:10px;
+            border-radius:10px;
+            overflow:hidden;
+            margin:10px 0;
+          ">
+            <div style="
+              background:#54845d;
+              width:${progresso}%;
+              height:100%;
+            "></div>
+          </div>
+
+          Banhos restantes: ${restantes}<br>
+          Valor: ${money(p.valor)}<br>
+          Pagamento: ${p.pagamento_status}<br>
+          Situação: ${p.status}<br>
+          <br>
+
+          <button onclick="iniciarPrimeiroBanho('${p.id}')">
+            Cobrar Pix pelo WhatsApp
+          </button>
+        </div>
+      `;
+    }).join('');
 
   } catch (e) {
     console.error('Erro ao carregar pacotes:', e);
   }
 }
+
+
 
 document.getElementById('formPacote').onsubmit = async e => {
   e.preventDefault();

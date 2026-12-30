@@ -229,10 +229,10 @@ async function removerItem(tab, id) {
 async function carregarPacotes() {
   try {
     const pacotes = await api('pacotes_banho');
-    const pacotesAtivos = pacotes.filter(p => p.status === 'ativo');
+    
     const lista = document.getElementById('listaPacotes');
 
-    lista.innerHTML = pacotesAtivos.map(p => {
+    lista.innerHTML = pacotes.map(p => {
       const total = Number(p.quantidade_total) || 0;
       const utilizados = Number(p.quantidade_utilizada) || 0;
       const restantes = Math.max(0, total - utilizados);

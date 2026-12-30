@@ -207,10 +207,18 @@ function abrirWhatsApp(tel, cli, pet) {
 
 function show(id, btn) {
   document.querySelectorAll('main section').forEach(s => s.classList.remove('active'));
+
   document.getElementById(id).classList.add('active');
+
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+
   btn.classList.add('active');
+
   carregarTudo();
+
+  if (id === 'historico') {
+    carregarHistorico();
+  }
 }
 
 async function carregarTudo() {

@@ -388,6 +388,7 @@ document.getElementById('formPacote').onsubmit = async e => {
  
 
 
+
 async function iniciarPrimeiroBanho(id) {
   const janela = window.open('about:blank', '_blank');
 
@@ -415,15 +416,15 @@ async function iniciarPrimeiroBanho(id) {
 
     const clientes = await api('clientes');
 
-const nomePacote = String(pacote.cliente).trim().toLowerCase();
+    const nomePacote = String(pacote.cliente).trim().toLowerCase();
 
-let cadastro = clientes.find(x => {
-  const nomeCadastro = String(x.cliente).trim().toLowerCase();
+    let cadastro = clientes.find(x => {
+      const nomeCadastro = String(x.cliente).trim().toLowerCase();
 
-  return nomeCadastro === nomePacote ||
-         nomeCadastro.startsWith(nomePacote) ||
-         nomePacote.startsWith(nomeCadastro);
-});
+      return nomeCadastro === nomePacote ||
+             nomeCadastro.startsWith(nomePacote) ||
+             nomePacote.startsWith(nomeCadastro);
+    });
 
     if (!cadastro || !cadastro.telefone) {
       throw new Error('Telefone do tutor não encontrado.');
@@ -433,8 +434,21 @@ let cadastro = clientes.find(x => {
 
     if (!num.startsWith('55')) num = '55' + num;
 
+    const hoje = new Date();
+    const dataBanho = [
+      hoje.getFullYear(),
+      String(hoje.getMonth() + 1).padStart(2, '0'),
+      String(hoje.getDate()).padStart(2, '0')
+    ].join('-');
+
     await api('pacotes_banho', 'PATCH', {
-      quantidade_utilizada: 1
+      quantidade_utilizada: 1,
+      historico_banhos: [
+        {
+          numero: 1,
+          data: dataBanho
+        }
+      ]
     }, '?id=eq.' + encodeURIComponent(id));
 
     await carregarPacotes();
@@ -472,6 +486,7 @@ Agradecemos pela confiança e preferência! ❤️🐾
     alert('Erro ao iniciar pacote: ' + e.message);
   }
 }
+
 
 
     function render() {

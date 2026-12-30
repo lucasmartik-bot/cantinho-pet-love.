@@ -335,19 +335,15 @@ async function iniciarPrimeiroBanho(id) {
 
     const clientes = await api('clientes');
 
-    let cadastro = clientes.find(x =>
-      String(x.cliente).trim().toLowerCase() ===
-      String(pacote.cliente).trim().toLowerCase() &&
-      String(x.pet).trim().toLowerCase() ===
-      String(pacote.pet).trim().toLowerCase()
-    );
+const nomePacote = String(pacote.cliente).trim().toLowerCase();
 
-    if (!cadastro) {
-      cadastro = clientes.find(x =>
-        String(x.cliente).trim().toLowerCase() ===
-        String(pacote.cliente).trim().toLowerCase()
-      );
-    }
+let cadastro = clientes.find(x => {
+  const nomeCadastro = String(x.cliente).trim().toLowerCase();
+
+  return nomeCadastro === nomePacote ||
+         nomeCadastro.startsWith(nomePacote) ||
+         nomePacote.startsWith(nomeCadastro);
+});
 
     if (!cadastro || !cadastro.telefone) {
       throw new Error('Telefone do tutor não encontrado.');

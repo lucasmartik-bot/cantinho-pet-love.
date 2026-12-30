@@ -267,10 +267,17 @@ async function carregarPacotes() {
           Pagamento: ${p.pagamento_status}<br>
           Situação: ${p.status}<br>
           <br>
-
-          <button onclick="iniciarPrimeiroBanho('${p.id}')">
-  Iniciar pacote
-</button>
+${utilizados === 0
+  ? `<button onclick="iniciarPrimeiroBanho('${p.id}')">
+       Iniciar pacote
+     </button>`
+  : utilizados < total
+    ? `<button onclick="registrarProximoBanho('${p.id}')">
+         Registrar próximo banho
+       </button>`
+    : '<b>Pacote completo!</b>'
+}
+          
         </div>
       `;
     }).join('');
@@ -279,6 +286,49 @@ async function carregarPacotes() {
     console.error('Erro ao carregar pacotes:', e);
   }
 }
+    
+async function registrarProximoBanho(id) {
+  try {
+    const pacotes = await api('pacotes_banho');
+    const pacote = pacotes.find(p => String(p.id) === String(id));
+
+    if (!pacote) {
+      alert('Pacote não encontrado.');
+      return;
+    }
+
+    const total = Number(pacote.quantidade_total) || 0;
+    const utilizados = Number(pacote.quantidade_utilizada) || 0;
+
+    if (utilizados >= total) {
+      alert('Este pacote já foi completado!');
+      return;
+    }
+
+    if (pacote.status !== 'ativo') {
+      alert('Este pacote não está ativo.');
+      return;
+    }
+
+    const confirmar = confirm(
+      `Registrar mais um banho para ${pacote.pet}?`
+    );
+
+    if (!confirmar) return;
+
+    await api('pacotes_banho', 'PATCH', {
+      quantidade_utilizada: utilizados + 1
+    }, '?id=eq.' + encodeURIComponent(id));
+
+    await carregarPacotes();
+
+    alert('Banho registrado com sucesso!');
+
+  } catch (e) {
+    alert('Erro ao registrar banho: ' + e.message);
+  }
+}
+
 
 
 

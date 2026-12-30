@@ -157,14 +157,30 @@ const HEADERS = { 'apikey': API_KEY, 'Content-Type': 'application/json' };
 let dados = { clientes: [], agendamentos: [], produtos: [], vendas: [], despesas: [] };
 const money = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-async function api(tabela, metodo = 'GET', corpo = null, filtro = '') {
-  const opcoes = { method: metodo, headers: HEADERS };
-  if (corpo) opcoes.body = JSON.stringify(corpo);
-  const res = await fetch(URL_BASE + tabela + filtro, opcoes);
-  if (!res.ok) throw new Error(await res.text());
-  return metodo === 'GET' ? res.json() : null;
-}
 
+async function api(tabela, metodo = 'GET', corpo = null, filtro = '') {
+  const opcoes = {
+    method: metodo,
+    headers: HEADERS
+  };
+
+  if (corpo) {
+    opcoes.body = JSON.stringify(corpo);
+  }
+
+  const res = await fetch(URL_BASE + tabela + filtro, opcoes);
+
+  if (!res.ok) {
+    const erro = await res.text();
+    throw new Error(`Erro ${res.status}: ${erro}`);
+  }
+
+  if (metodo === 'GET') {
+    return await res.json();
+  }
+
+  return null;
+}
 function abrirWhatsApp(tel, cli, pet) {
   let num = String(tel || '').replace(/\D/g, '');
   if (!num) return alert('Cliente sem telefone.');

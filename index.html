@@ -145,12 +145,27 @@ button.primary{background:#8c55a2;color:white;border:0;padding:13px 17px;border-
     </button>
   </form>
 
-  <h3>Pacotes cadastrados</h3>
-  <div id="listaPacotes"></div>
+  
+<h3>Pacotes cadastrados</h3>
+<div id="listaPacotes"></div>
+</section>
+
+<section id="historico">
+  <h2>📋 Histórico de Banhos</h2>
+
+  <input
+    id="buscarHistorico"
+    type="text"
+    placeholder="Pesquisar por tutor ou pet..."
+    oninput="carregarHistorico()"
+  >
+
+  <div id="listaHistorico"></div>
 </section>
 
 </main>
-  <script>
+<script>
+
 const URL_BASE = 'https://' + 'pevlcnnsonrcanwbvokr' + '.supabase.co/rest/v1/';
 const API_KEY = 'sb_publishable_quDfQu1TFk99Zv7OxT14qw_PakYsVgc';
 const HEADERS = { 'apikey': API_KEY, 'Content-Type': 'application/json' };

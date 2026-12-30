@@ -291,6 +291,7 @@ ${utilizados === 0
     
 
 
+
 async function registrarProximoBanho(id) {
   try {
     const pacotes = await api('pacotes_banho');
@@ -319,8 +320,28 @@ async function registrarProximoBanho(id) {
       return;
     }
 
+    const hoje = new Date();
+    const dataBanho = [
+      hoje.getFullYear(),
+      String(hoje.getMonth() + 1).padStart(2, '0'),
+      String(hoje.getDate()).padStart(2, '0')
+    ].join('-');
+
+    const historico = Array.isArray(pacote.historico_banhos)
+      ? pacote.historico_banhos
+      : [];
+
+    const novoHistorico = [
+      ...historico,
+      {
+        numero: proximoBanho,
+        data: dataBanho
+      }
+    ];
+
     await api('pacotes_banho', 'PATCH', {
       quantidade_utilizada: proximoBanho,
+      historico_banhos: novoHistorico,
       status: proximoBanho >= total ? 'concluido' : 'ativo'
     }, '?id=eq.' + encodeURIComponent(id));
 
@@ -336,6 +357,7 @@ async function registrarProximoBanho(id) {
     alert('Erro ao registrar banho: ' + e.message);
   }
 }
+
 
 
 

@@ -226,7 +226,72 @@ function abrirWhatsApp(tel, cli, pet) {
   window.open('https://' + 'wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank');
 }
 
-function show(id, btn) {
+
+async function fazerBackup() {
+  const tabelas = [
+    'agendamentos',
+    'clientes',
+    'despesas',
+    'itens_venda',
+    'pacotes_banho',
+    'pets',
+    'produtos',
+    'prontuarios',
+    'servicos',
+    'vendas'
+  ];
+
+  if (!confirm('Deseja criar um backup dos dados do Cantinho Pet Love?')) {
+    return;
+  }
+
+  try {
+    const backup = {
+      sistema: 'Cantinho Pet Love',
+      data: new Date().toISOString(),
+      tabelas: {}
+    };
+
+    for (const tabela of tabelas) {
+      const resposta = await fetch(
+        URL_BASE + tabela + '?select=*',
+        {
+          method: 'GET',
+          headers: HEADERS
+        }
+      );
+
+      if (!resposta.ok) {
+        throw new Error('Erro ao copiar ' + tabela);
+      }
+
+      backup.tabelas[tabela] = await resposta.json();
+    }
+
+    const arquivo = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(arquivo);
+
+    link.href = url;
+    link.download = 'backup-cantinho-pet-love-' +
+      new Date().toISOString().slice(0, 10) + '.json';
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    alert('Backup exportado! Confira a pasta Downloads.');
+
+  } catch (erro) {
+    alert('Não foi possível concluir o backup: ' + erro.message);
+  }
+}
+
+  function show(id, btn) {
   document.querySelectorAll('main section').forEach(s => s.classList.remove('active'));
 
   document.getElementById(id).classList.add('active');

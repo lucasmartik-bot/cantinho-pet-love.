@@ -61,6 +61,15 @@ button.primary{background:#8c55a2;color:white;border:0;padding:13px 17px;border-
     <button class="primary" onclick="fazerBackup()">
       Fazer backup agora
     </button>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+    <h3>Restaurar backup</h3>
+    <p>Recupere os dados a partir de um arquivo .json salvo.</p>
+    <input type="file" id="arquivoRestaurar" accept=".json" style="display: none;" onchange="restaurarBackup(event)">
+    <button class="secondary" onclick="document.getElementById('arquivoRestaurar').click()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f8f9fa; font-weight: bold; cursor: pointer;">
+      Selecionar arquivo e restaurar
+    </button>
+
   </div>
 
   <h3>Histórico de backups</h3>
@@ -274,6 +283,58 @@ async function fazerBackup() {
     alert('Erro no backup: ' + erro.message);
   }
 }
+  async function restaurarBackup(event) {
+  const arquivo = event.target.files[0];
+  if (!arquivo) return;
+
+  const senha = prompt('Digite sua senha de backup para confirmar a restauração:');
+  if (!senha) {
+    event.target.value = '';
+    return;
+  }
+
+  const leitor = new FileReader();
+  leitor.onload = async function(e) {
+    try {
+      const conteudo = JSON.parse(e.target.result);
+
+      if (!conteudo.tabelas) {
+        throw new Error('Arquivo inválido. Selecione um backup do Cantinho Pet Love.');
+      }
+
+      const resposta = await fetch(
+        'https://supabase.co',
+        {
+          method: 'POST',
+          headers: {
+            'apikey': API_KEY,
+            'Content-Type': 'application/json',
+            'x-backup-secret': senha
+          },
+          body: JSON.stringify({
+            acao: 'restaurar',
+            tabelas: conteudo.tabelas
+          })
+        }
+      );
+
+      if (!resposta.ok) {
+        const erro = await resposta.text();
+        throw new Error(erro);
+      }
+
+      alert('Backup restaurado com sucesso! O sistema será atualizado.');
+      location.reload();
+
+    } catch (erro) {
+      alert('Erro ao restaurar: ' + erro.message);
+    } finally {
+      event.target.value = '';
+    }
+  };
+  leitor.readAsText(arquivo);
+}
+
 
 
   function show(id, btn) {

@@ -46,8 +46,29 @@ button.primary{background:#8c55a2;color:white;border:0;padding:13px 17px;border-
 <button onclick="show('financeiro',this)">Financeiro</button>
 <button onclick="show('pacotes',this)">Pacotes de banho</button>
 <button onclick="show('historico',this)">Histórico de Banhos</button>
+<button onclick="show('backup',this)">Backup e Segurança</button>
 </nav>
 <main>
+<main>
+
+<section id="backup">
+  <h2>🛡️ Backup e Segurança</h2>
+  <p>Proteja os dados do Cantinho Pet Love.</p>
+
+  <div class="card">
+    <h3>Backup manual</h3>
+    <p>Salve uma cópia dos dados do sistema.</p>
+    <button class="primary" onclick="fazerBackup()">
+      Fazer backup agora
+    </button>
+  </div>
+
+  <h3>Histórico de backups</h3>
+  <div id="historicoBackups">
+    Nenhum backup realizado nesta sessão.
+  </div>
+</section>
+
 <section id="inicio" class="active">
 <h2>Bem-vindo ao Cantinho Pet Love!</h2>
 <p>Resumo do seu negócio sincronizado na nuvem.</p>

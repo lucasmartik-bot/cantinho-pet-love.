@@ -69,6 +69,16 @@ button.primary{background:#8c55a2;color:white;border:0;padding:13px 17px;border-
     <button class="secondary" onclick="document.getElementById('arquivoRestaurar').click()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ccc; background: #f8f9fa; font-weight: bold; cursor: pointer;">
       Selecionar arquivo e restaurar
     </button>
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+
+    <h3>Backup automático na nuvem</h3>
+    <p id="statusBackupAuto" style="color: #666; font-size: 14px; margin-bottom: 12px;">
+      Verificando backup na nuvem...
+    </p>
+    <button onclick="baixarBackupAutoNuvem()" style="background-color: #198754; color: white; width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+      Baixar último backup da nuvem
+    </button>
+    
 
   </div>
 
@@ -789,6 +799,85 @@ document.getElementById('formDespesa').onsubmit = async e => {
   } catch (err) { alert('Erro: ' + err.message); }
 };
 carregarTudo();
+  async function rodarBackupAutomaticoNuvem() {
+  const statusEl = document.getElementById('statusBackupAuto');
+
+  try {
+    const ultimos = await api('backups_automaticos?select=id,criado_em&order=criado_em.desc&limit=1');
+    const ultimo = ultimos && ultimos[0];
+    const hoje = new Date().toISOString().slice(0, 10);
+    const diaUltimo = ultimo ? ultimo.criado_em.slice(0, 10) : '';
+
+    if (ultimo && statusEl) {
+      statusEl.textContent = 'Último backup na nuvem: ' +
+        new Date(ultimo.criado_em).toLocaleString('pt-BR');
+    }
+
+    if (diaUltimo === hoje) return;
+
+    const tabelas = [
+      'clientes', 'pets', 'servicos', 'produtos', 'pacotes_banho',
+      'agendamentos', 'vendas', 'itens_venda', 'despesas', 'prontuarios'
+    ];
+    const dadosTabelas = {};
+
+    for (const nome of tabelas) {
+      const lista = await api(nome + '?select=*');
+      dadosTabelas[nome] = lista || [];
+    }
+
+    const pacote = {
+      sistema: 'Cantinho Pet Love',
+      data: new Date().toISOString(),
+      tabelas: dadosTabelas
+    };
+
+    await api('backups_automaticos', 'POST', { dados: pacote });
+
+    if (statusEl) {
+      statusEl.textContent = 'Último backup na nuvem: ' +
+        new Date().toLocaleString('pt-BR');
+    }
+
+    const todos = await api('backups_automaticos?select=id&order=criado_em.desc');
+    if (todos && todos.length > 7) {
+      for (const antigo of todos.slice(7)) {
+        await api('backups_automaticos?id=eq.' + antigo.id, 'DELETE');
+      }
+    }
+  } catch (e) {
+    console.error('Erro no backup automático na nuvem:', e);
+  }
+}
+
+async function baixarBackupAutoNuvem() {
+  try {
+    const lista = await api('backups_automaticos?select=dados,criado_em&order=criado_em.desc&limit=1');
+    const registro = lista && lista[0];
+
+    if (!registro) {
+      alert('Nenhum backup automático encontrado na nuvem ainda.');
+      return;
+    }
+
+    const arquivo = new Blob(
+      [JSON.stringify(registro.dados, null, 2)],
+      { type: 'application/json' }
+    );
+    const url = URL.createObjectURL(arquivo);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'backup-nuvem-cantinho-pet-love-' +
+      registro.criado_em.slice(0, 10) + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (e) {
+    alert('Erro ao baixar backup da nuvem: ' + e.message);
+  }
+}
+
+rodarBackupAutomaticoNuvem();
+
 </script>
 </body>
 </html>

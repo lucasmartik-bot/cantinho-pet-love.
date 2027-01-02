@@ -846,7 +846,9 @@ carregarTudo();
       }
     }
   } catch (e) {
-    console.error('Erro no backup automático na nuvem:', e);
+    if (statusEl) statusEl.textContent = 'Aviso: ' + e.message;
+
+
   }
 }
 
